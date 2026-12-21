@@ -119,8 +119,8 @@
 .kr-comments .kr-comments-title {
   margin: 0 0 1rem;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid #5aa9e6;
-  color: #5aa9e6;
+  border-bottom: 1px solid var(--kr-theme-link, #d6457f);
+  color: var(--kr-theme-link, #d6457f);
   font-size: 1.15rem;
   font-weight: 600;
 }
