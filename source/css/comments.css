@@ -1,0 +1,144 @@
+/* 评论按钮与对话框：与打赏/分享保持一致的卡片风格 */
+.kratos-entry-footer .post-actions .comment {
+  border-color: #5aa9e6;
+  color: #5aa9e6;
+}
+
+.kratos-entry-footer .post-actions .comment:hover {
+  background-color: #5aa9e6;
+  color: #fff !important;
+}
+
+#kr-comment-modal .kr-modal-content {
+  width: min(460px, calc(100vw - 32px));
+  height: auto;
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+#kr-comment-modal .kr-modal-header {
+  padding: 0.6rem 0.8rem;
+  border-color: #5aa9e6;
+  color: #5aa9e6;
+  border-bottom-width: 1px;
+}
+
+#kr-comment-modal .kr-modal-close:hover {
+  color: #8cc6f0;
+}
+
+#kr-comment-modal .kr-modal-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem 1.4rem;
+  overflow-y: auto;
+}
+
+#kr-comment-modal .kr-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+#kr-comment-modal .kr-comment-name,
+#kr-comment-modal .kr-comment-content {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+#kr-comment-modal .kr-comment-content {
+  resize: vertical;
+  min-height: 90px;
+}
+
+#kr-comment-modal .kr-comment-name:focus,
+#kr-comment-modal .kr-comment-content:focus {
+  border-color: #5aa9e6;
+}
+
+#kr-comment-modal .kr-comment-trap {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#kr-comment-modal .kr-comment-status {
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+#kr-comment-modal .kr-comment-status.error {
+  color: #e05555;
+}
+
+#kr-comment-modal .kr-comment-submit {
+  align-self: flex-end;
+  padding: 0.4rem 1.4rem;
+  border: 1px solid #5aa9e6;
+  border-radius: 8px;
+  background: transparent;
+  color: #5aa9e6;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+#kr-comment-modal .kr-comment-submit:hover:not(:disabled) {
+  background: #5aa9e6;
+  color: #fff;
+}
+
+#kr-comment-modal .kr-comment-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#kr-comment-modal .kr-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-height: 40vh;
+  overflow-y: auto;
+  border-top: 1px dashed rgba(128, 128, 128, 0.4);
+  padding-top: 0.9rem;
+}
+
+#kr-comment-modal .kr-comment-empty {
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+#kr-comment-modal .kr-comment-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+#kr-comment-modal .kr-comment-author {
+  font-weight: 600;
+}
+
+#kr-comment-modal .kr-comment-text {
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

@@ -1,0 +1,39 @@
+name: Supabase keep-alive
+
+# Supabase 免费项目 7 天无活动会被暂停，定时访问一次评论表保持活跃
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ping Supabase
+        run: |
+          url=$(grep -oP 'SUPABASE_URL = "\K[^"]+' source/js/comments.js || true)
+          key=$(grep -oP 'SUPABASE_ANON_KEY = "\K[^"]+' source/js/comments.js || true)
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "Supabase 尚未配置，跳过"
+            exit 0
+          fi
+          auth=()
+          case "$key" in sb_*) ;; *) auth=(-H "Authorization: Bearer $key") ;; esac
+          curl --fail --silent --show-error --max-time 30 \
+            -H "apikey: $key" "${auth[@]}" \
+            "${url%/}/rest/v1/comments?select=id&limit=1" > /dev/null
+          echo "Supabase 访问正常"
+
+      # 公开仓库 60 天无提交会自动停用定时任务，每次运行时重新启用本工作流来重置计时
+      - name: Keep this workflow enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable supabase-keepalive.yml --repo "$GITHUB_REPOSITORY"
