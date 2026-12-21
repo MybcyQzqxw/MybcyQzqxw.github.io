@@ -97,16 +97,14 @@
 
     form.append(name, text, trap, status, submit);
 
-    var list = el("div", "kr-comment-list");
-
-    body.append(form, list);
+    body.append(form);
     content.append(header, body);
     root.append(bg, content);
     document.body.appendChild(root);
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      submitComment(form, status, submit, list);
+      submitComment(form, status, submit);
     });
 
     return root;
@@ -117,8 +115,11 @@
     status.classList.toggle("error", !!isError);
   }
 
-  function renderList(list, rows, failed) {
+  function renderList(section, rows, failed) {
+    var list = section.querySelector(".kr-comment-list");
+    var count = section.querySelector(".kr-comments-count");
     list.textContent = "";
+    count.textContent = failed ? "" : "（" + rows.length + "）";
     if (failed) {
       list.appendChild(el("div", "kr-comment-empty", "评论加载失败，请稍后再试"));
       return;
@@ -136,27 +137,29 @@
     });
   }
 
-  function loadComments(list) {
+  function loadComments() {
+    var section = document.getElementById("kr-comments");
+    if (!section) return;
     if (!configured()) {
-      renderList(list, [], true);
+      renderList(section, [], true);
       return;
     }
-    list.textContent = "";
-    list.appendChild(el("div", "kr-comment-empty", "加载中…"));
-    api("?select=name,content,created_at&order=created_at.desc&limit=100&post_path=eq." + encodeURIComponent(postPath()))
+    var path = postPath();
+    api("?select=name,content,created_at&order=created_at.desc&limit=100&post_path=eq." + encodeURIComponent(path))
       .then(function (res) {
         if (!res.ok) throw new Error(res.status);
         return res.json();
       })
       .then(function (rows) {
-        renderList(list, rows, false);
+        // 请求期间可能已经切换到别的页面
+        if (section.isConnected && postPath() === path) renderList(section, rows, false);
       })
       .catch(function () {
-        renderList(list, [], true);
+        if (section.isConnected) renderList(section, [], true);
       });
   }
 
-  function submitComment(form, status, submit, list) {
+  function submitComment(form, status, submit) {
     if (form.website.value) return;
 
     var name = form.name.value.trim() || "匿名";
@@ -188,7 +191,7 @@
         localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
         form.content.value = "";
         setStatus(status, "发表成功，感谢你的评论！");
-        loadComments(list);
+        loadComments();
       })
       .catch(function () {
         setStatus(status, "发表失败，请稍后再试", true);
@@ -201,7 +204,6 @@
   function openModal() {
     if (!modal || !modal.isConnected) modal = buildModal();
     setStatus(modal.querySelector(".kr-comment-status"), "");
-    loadComments(modal.querySelector(".kr-comment-list"));
     modal.classList.add("show");
     setTimeout(function () {
       modal.classList.add("active");
@@ -226,9 +228,27 @@
     actions.appendChild(btn);
   }
 
+  function injectSection() {
+    var article = document.querySelector("article");
+    if (!document.getElementById("post-actions") || !article || article.querySelector("#kr-comments")) return;
+    var section = el("section", "kr-comments");
+    section.id = "kr-comments";
+    var title = el("h3", "kr-comments-title", "评论");
+    title.appendChild(el("span", "kr-comments-count"));
+    section.append(title, el("div", "kr-comment-list", ""));
+    section.querySelector(".kr-comment-list").appendChild(el("div", "kr-comment-empty", "加载中…"));
+    article.appendChild(section);
+    loadComments();
+  }
+
+  function injectAll() {
+    injectButton();
+    injectSection();
+  }
+
   // 站点使用 PJAX 切换页面，需要持续监听 DOM 变化
-  new MutationObserver(injectButton).observe(document.documentElement, { childList: true, subtree: true });
-  injectButton();
+  new MutationObserver(injectAll).observe(document.documentElement, { childList: true, subtree: true });
+  injectAll();
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && modal && modal.classList.contains("active")) closeModal();
