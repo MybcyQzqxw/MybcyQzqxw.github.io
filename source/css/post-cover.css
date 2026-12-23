@@ -1,3 +1,16 @@
+/* 首页卡片：高度由内容撑开（最低 185px），避免标题换行时摘要被固定高度截成半行；标题最多两行 */
+.kratos-entry-post-main {
+  height: auto;
+  min-height: 185px;
+}
+
+.kratos-entry-post-inner .kratos-entry-header {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 /* 默认封面：宽度缩放到卡片宽度，再从图片顶部开始截取卡片高度 */
 .kratos-entry-thumb img[src*="/assets/images/posts_default/"] {
   object-fit: cover;
